@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Security.Cryptography.X509Certificates;
 
 namespace OE.ALGA.Adatszerkezetek
 {
@@ -15,16 +16,16 @@ namespace OE.ALGA.Adatszerkezetek
             n = 0;
         }
 
-        public bool Ures =>n== 0;
+        public bool Ures => n == 0;
 
         public T Felso()
         {
-            return E[n-1];
+            return E[n - 1];
         }
 
         public void Verembe(T ertek)
         {
-            if (n==E.Length) 
+            if (n == E.Length)
             {
                 throw new NincsHelyKivetel();
             }
@@ -44,7 +45,7 @@ namespace OE.ALGA.Adatszerkezetek
             {
                 throw new NincsElemKivetel();
             }
-            else 
+            else
             {
                 n--;
                 return E[n];
@@ -59,8 +60,8 @@ namespace OE.ALGA.Adatszerkezetek
     {
         public T[] E;
         int n;
-        int elso=0;
-        int utolso=0;
+        int elso = 0;
+        int utolso = 0;
 
         public TombSor(int size)
         {
@@ -68,7 +69,7 @@ namespace OE.ALGA.Adatszerkezetek
             n = 0;
         }
 
-        public bool Ures =>n==0;
+        public bool Ures => n == 0;
 
         public T Elso()
         {
@@ -86,7 +87,7 @@ namespace OE.ALGA.Adatszerkezetek
                 E[utolso] = ertek;
                 utolso = (utolso + 1) % E.Length;
                 n++;
-            }            
+            }
         }
 
         public T Sorbol()
@@ -95,7 +96,7 @@ namespace OE.ALGA.Adatszerkezetek
             {
                 throw new NincsElemKivetel();
             }
-            else 
+            else
             {
                 T help = E[elso];
                 elso = (elso + 1) % E.Length;
@@ -104,9 +105,107 @@ namespace OE.ALGA.Adatszerkezetek
             }
         }
     }
+    public class TombLista<T> : Lista<T>
+    {
+        public T[] E;
+        int n;
 
+        public TombLista(int meret)
+        {
+            this.n = 0;
+            this.E = new T[meret];
+        }
 
+        public TombLista() : this(1)
+        {
 
+        }
 
+        public int Elemszam => n;
 
+        public void Bejar(Action<T> muvelet)
+        {
+            for (int i = 0; i < n; i++)
+            {
+                muvelet.Invoke(E[i]);
+            }
+        }
+
+        public void Beszur(int index, T ertek)
+        {
+            if (index < n + 1)
+            {
+                if (n == E.Length) { MeretNovel(); }
+                n++;
+
+                for (int i = n - 1; i >= index + 1; i--)
+                {
+                    E[i] = E[i - 1];
+                }
+                E[index] = ertek;
+            }
+            else
+            {
+                throw new HibasIndexKivetel();
+            }
+        }
+
+        private void MeretNovel()
+        {
+            T[] temp = new T[E.Length * 2];
+            for (int i = 0; i < E.Length; i++)
+            {
+                temp[i] = E[i];
+            }
+            E = temp;
+        }
+
+        public void Hozzafuz(T ertek)
+        {
+            Beszur(n, ertek);
+        }
+
+        public T Kiolvas(int index)
+        {
+            if (index < n)
+            {
+                return E[index];
+            }
+            else
+            {
+                throw new HibasIndexKivetel();
+
+            }
+        }
+
+        public void Modosit(int index, T ertek)
+        {
+            if (index < n)
+            {
+                E[index] = ertek;
+            }
+            else
+            {
+                throw new HibasIndexKivetel();
+
+            }
+        }
+
+        public void Torol(T ertek)
+        {
+            int db = 0;
+            for (int i = 0; i < n; i++)
+            {
+                if (E[i].Equals(ertek))
+                {
+                    db++;
+                }
+                else
+                {
+                    E[i - db] = E[i];
+                }
+            }
+            n = n - db;
+        }
+    }
 }
