@@ -69,20 +69,20 @@ namespace OE.ALGA.Optimalizalas
         public T OptimalisMegoldas()
         {
             T o = generator(1);
-            for (int i = 2;i <= m; i++)
+            for (int i = 2; i <= m; i++)
             {
                 T x = generator(i);
                 LepesSzam++;
                 if (josag(x) > josag(o))
                 {
-                    o= x;
+                    o = x;
                 }
             }
             return o;
         }
 
 
-
+    }
 
 
 
