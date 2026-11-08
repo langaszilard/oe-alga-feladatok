@@ -103,6 +103,57 @@ namespace OE.ALGA.Adatszerkezetek
                 return help;
             }
         }
+
+        public class TombLista<T> : Lista<T>
+        {
+            private T[] E;
+            private int n;
+
+            public TombLista(int size)
+            {
+                E = new T[size];
+                n = 0;
+            }
+
+
+            public int Elemszam => throw new NotImplementedException();
+
+            public void Bejar(Action<T> muvelet)
+            {
+                ;
+            }
+
+            public void Beszur(int index, T ertek)
+            {
+                ;
+            }
+
+            public void Hozzafuz(T ertek)
+            {
+                throw new NotImplementedException();
+            }
+
+            public T Kiolvas(int index)
+            {
+                throw new NotImplementedException();
+            }
+
+            public void Modosit(int index, T ertek)
+            {
+                throw new NotImplementedException();
+            }
+
+            public void Torol(T ertek)
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+
+
+
+
+
     }
 
 
