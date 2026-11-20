@@ -154,87 +154,88 @@
 //            });
 //        }
 //    }
+//}
 
-//    [TestFixture(Category = "Adatszerkezetek", TestName = "11 - Kupac Külső Fügvénnyel Tesztek")]
-//    public class KupacKulsoFuggvennyelTesztek
+//[TestFixture(Category = "Adatszerkezetek", TestName = "11 - Kupac Külső Fügvénnyel Tesztek")]
+//public class KupacKulsoFuggvennyelTesztek
+//{
+//    /// <summary>
+//    /// Nincs külön rendező függvény, ezért ABC sorrendben rendez az IComparable alapján.
+//    /// </summary>
+//    [TestCase]
+//    public void KupacEpitesIComparableAlapjan()
 //    {
-//        /// <summary>
-//        /// Nincs külön rendező függvény, ezért ABC sorrendben rendez az IComparable alapján.
-//        /// </summary>
-//        [TestCase]
-//        public void KupacEpitesIComparableAlapjan()
+//        KupacPrioritasosSor<string> ps = new KupacPrioritasosSor<string>(10, (x, y) => x.CompareTo(y) > 0);
+//        ps.Sorba("oszibarack");
+//        ps.Sorba("alma");
+//        ps.Sorba("korte");
+//        ps.Sorba("birsalma");
+//        ps.Sorba("barack");
+//        ps.Sorba("dio");
+//        Assert.Multiple(() =>
 //        {
-//            KupacPrioritasosSor<string> ps = new KupacPrioritasosSor<string>(10, (x, y) => x.CompareTo(y) > 0);
-//            ps.Sorba("oszibarack");
-//            ps.Sorba("alma");
-//            ps.Sorba("korte");
-//            ps.Sorba("birsalma");
-//            ps.Sorba("barack");
-//            ps.Sorba("dio");
-//            Assert.Multiple(() =>
-//            {
-//                Assert.That(ps.Sorbol(), Is.EqualTo("oszibarack"));
-//                Assert.That(ps.Sorbol(), Is.EqualTo("korte"));
-//                Assert.That(ps.Sorbol(), Is.EqualTo("dio"));
-//                Assert.That(ps.Sorbol(), Is.EqualTo("birsalma"));
-//                Assert.That(ps.Sorbol(), Is.EqualTo("barack"));
-//                Assert.That(ps.Sorbol(), Is.EqualTo("alma"));
-//            });
-//        }
-
-//        /// <summary>
-//        /// Van egy saját hossz alapú rendező függvény, ezért elsőként a leghosszabb stringeket adja vissza.
-//        /// </summary>
-//        [TestCase]
-//        public void KupacEpitesSajatFuggvennyel()
-//        {
-//            KupacPrioritasosSor<string> ps = new KupacPrioritasosSor<string>(10, (ez, ennel) => ez.Length > ennel.Length);
-//            ps.Sorba("oszibarack");
-//            ps.Sorba("alma");
-//            ps.Sorba("korte");
-//            ps.Sorba("birsalma");
-//            ps.Sorba("barack");
-//            ps.Sorba("dio");
-//            Assert.Multiple(() =>
-//            {
-//                Assert.That(ps.Sorbol(), Is.EqualTo("oszibarack"));
-//                Assert.That(ps.Sorbol(), Is.EqualTo("birsalma"));
-//                Assert.That(ps.Sorbol(), Is.EqualTo("barack"));
-//                Assert.That(ps.Sorbol(), Is.EqualTo("korte"));
-//                Assert.That(ps.Sorbol(), Is.EqualTo("alma"));
-//                Assert.That(ps.Sorbol(), Is.EqualTo("dio"));
-//            });
-//        }
+//            Assert.That(ps.Sorbol(), Is.EqualTo("oszibarack"));
+//            Assert.That(ps.Sorbol(), Is.EqualTo("korte"));
+//            Assert.That(ps.Sorbol(), Is.EqualTo("dio"));
+//            Assert.That(ps.Sorbol(), Is.EqualTo("birsalma"));
+//            Assert.That(ps.Sorbol(), Is.EqualTo("barack"));
+//            Assert.That(ps.Sorbol(), Is.EqualTo("alma"));
+//        });
 //    }
 
-//    [TestFixture(Category = "Adatszerkezetek", TestName = "11 - Kupac Rendezés Tesztek")]
-//    public class KupacRendezesTesztek
+//    /// <summary>
+//    /// Van egy saját hossz alapú rendező függvény, ezért elsőként a leghosszabb stringeket adja vissza.
+//    /// </summary>
+//    [TestCase]
+//    public void KupacEpitesSajatFuggvennyel()
 //    {
-//        [TestCase]
-//        public void KupacEpites()
+//        KupacPrioritasosSor<string> ps = new KupacPrioritasosSor<string>(10, (ez, ennel) => ez.Length > ennel.Length);
+//        ps.Sorba("oszibarack");
+//        ps.Sorba("alma");
+//        ps.Sorba("korte");
+//        ps.Sorba("birsalma");
+//        ps.Sorba("barack");
+//        ps.Sorba("dio");
+//        Assert.Multiple(() =>
 //        {
-//            int[] A = [1, 3, 2, 4, 9, 12, 32, 21, 12, 8, 11];
-//            _ = new Kupac<int>(A, A.Length, (x, y) => x > y);
-
-//            Assert.Multiple(() =>
-//            {
-//                for (int i = 1; i < A.Length; i++)
-//                    Assert.That(A[Kupac<int>.Szulo(i)] >= A[i], Is.True);
-//            });
-//        }
-
-//        [TestCase]
-//        public void KupacRendezes()
-//        {
-//            int[] A = [5, 8, 7, 0, 9, 6, 4, 1, 3, 2];
-//            KupacRendezes<int> k = new KupacRendezes<int>(A);
-//            k.Rendezes();
-
-//            Assert.Multiple(() =>
-//            {
-//                for (int i = 1; i < A.Length; i++)
-//                    Assert.That(A[i], Is.EqualTo(i));
-//            });
-//        }
+//            Assert.That(ps.Sorbol(), Is.EqualTo("oszibarack"));
+//            Assert.That(ps.Sorbol(), Is.EqualTo("birsalma"));
+//            Assert.That(ps.Sorbol(), Is.EqualTo("barack"));
+//            Assert.That(ps.Sorbol(), Is.EqualTo("korte"));
+//            Assert.That(ps.Sorbol(), Is.EqualTo("alma"));
+//            Assert.That(ps.Sorbol(), Is.EqualTo("dio"));
+//        });
 //    }
+//}
+
+//[TestFixture(Category = "Adatszerkezetek", TestName = "11 - Kupac Rendezés Tesztek")]
+//public class KupacRendezesTesztek
+//{
+//    [TestCase]
+//    public void KupacEpites()
+//    {
+//        int[] A = [1, 3, 2, 4, 9, 12, 32, 21, 12, 8, 11];
+//        _ = new Kupac<int>(A, A.Length, (x, y) => x > y);
+
+//        Assert.Multiple(() =>
+//        {
+//            for (int i = 1; i < A.Length; i++)
+//                Assert.That(A[Kupac<int>.Szulo(i)] >= A[i], Is.True);
+//        });
+//    }
+
+//    [TestCase]
+//    public void KupacRendezes()
+//    {
+//        int[] A = [5, 8, 7, 0, 9, 6, 4, 1, 3, 2];
+//        KupacRendezes<int> k = new KupacRendezes<int>(A);
+//        k.Rendezes();
+
+//        Assert.Multiple(() =>
+//        {
+//            for (int i = 1; i < A.Length; i++)
+//                Assert.That(A[i], Is.EqualTo(i));
+//        });
+//    }
+//}
 //}
