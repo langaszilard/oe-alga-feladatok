@@ -63,46 +63,46 @@ namespace OE.ALGA.Optimalizalas
             }
         }
     }
-    public class VisszalepesesHatizsakPakolas
-    {
-        HatizsakProblema problema;
+    //public class VisszalepesesHatizsakPakolas
+    //{
+    //    HatizsakProblema problema;
 
-        public VisszalepesesHatizsakPakolas(HatizsakProblema problema)
-        {
-            this.problema = problema;
-        }
+    //    public VisszalepesesHatizsakPakolas(HatizsakProblema problema)
+    //    {
+    //        this.problema = problema;
+    //    }
 
-        public int LepesSzam { get; private set; }
+    //    public int LepesSzam { get; private set; }
 
-        public bool[] OptimalisMegoldas()
-        {
-            bool[,] R = new bool[problema.N, 2];
-            int[] M = new int[problema.N];
+    //    public bool[] OptimalisMegoldas()
+    //    {
+    //        bool[,] R = new bool[problema.n, 2];
+    //        int[] M = new int[problema.n];
 
-            for (int i = 0; i < problema.N; i++)
-            {
-                R[i, 0] = true;
-                R[i, 1] = false;
-            }
-            VisszalepesesOptimalizacio<bool> visszalepesesOptimalizacio = new VisszalepesesOptimalizacio<bool>(problema.N, M, R, (szint, ertek) => true, (szint, ertek, E) =>
-            {
-                var jel = problema.OsszSuly(E); if (ertek)
-                {
-                    jel += problema.w[szint];
-                }
-                return jel<=problema.Wmax;
-            },(r => problema.OsszErtek(r)));
-            var temp= visszalepesesOptimalizacio.OptimalisMegoldas();
-            LepesSzam=visszalepesesOptimalizacio.LepesSzam;
+    //        for (int i = 0; i < problema.n; i++)
+    //        {
+    //            R[i, 0] = true;
+    //            R[i, 1] = false;
+    //        }
+    //        VisszalepesesOptimalizacio<bool> visszalepesesOptimalizacio = new VisszalepesesOptimalizacio<bool>(problema.n, M, R, (szint, ertek) => true, (szint, ertek, E) =>
+    //        {
+    //            var jel = problema.OsszSuly(E); if (ertek)
+    //            {
+    //                jel += problema.w[szint];
+    //            }
+    //            return jel<=problema.Wmax;
+    //        },(r => problema.OsszErtek(R)));
+    //        var temp= visszalepesesOptimalizacio.OptimalisMegoldas();
+    //        LepesSzam=visszalepesesOptimalizacio.LepesSzam;
 
-            return temp;
-        }
-        public int OptimalisErtek()
-        {
-            bool[] oe = OptimalisMegoldas();
-            return (int)problema.OsszErtek(oe);
-        }
-    }
+    //        return temp;
+    //    }
+    //    public int OptimalisErtek()
+    //    {
+    //        bool[] oe = OptimalisMegoldas();
+    //        return (int)problema.OsszErtek(oe);
+    //    }
+    //}
     public class SzetvalasztasEsKorlatozasOptimalizacio()
     {
 

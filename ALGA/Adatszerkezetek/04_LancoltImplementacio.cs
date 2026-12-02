@@ -122,7 +122,7 @@ namespace OE.ALGA.Adatszerkezetek
         int n;
         public LancoltLista()
         {
-            n = 0;
+            n=0;
             fej = null;
         }
         public void Letrehoz()
@@ -180,6 +180,7 @@ namespace OE.ALGA.Adatszerkezetek
             if (fej == null)
             {
                 fej = uj;
+                n++;
             }
             else
             {
@@ -190,6 +191,7 @@ namespace OE.ALGA.Adatszerkezetek
                     p = p.kov;
                 }
                 p.kov = uj;
+                n++;
             }
         }
 
@@ -217,7 +219,7 @@ namespace OE.ALGA.Adatszerkezetek
         {
             LancElem<T> p;
             p = fej;
-            int i = 1;
+            int i = 0;
             while (p != null && i < index)
             {
                 p = p.kov;
@@ -241,8 +243,9 @@ namespace OE.ALGA.Adatszerkezetek
             LancElem<T> e;
             LancElem<T> q;
             e = null;
+            
             do
-            {
+            {                
                 while (p != null && !p.tart.Equals(ertek))
                 {
                     e = p;
@@ -252,7 +255,7 @@ namespace OE.ALGA.Adatszerkezetek
                 {
                     n--;
                     q = p.kov;
-                    if (e != null)
+                    if (e == null)
                     {
                         fej = q;
                     }

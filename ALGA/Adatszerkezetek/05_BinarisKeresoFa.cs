@@ -1,4 +1,5 @@
 ﻿using System;
+using System.ComponentModel.Design;
 
 namespace OE.ALGA.Adatszerkezetek
 {
@@ -29,7 +30,7 @@ namespace OE.ALGA.Adatszerkezetek
 
         public void Bejar(Action<T> muvelet)
         {
-            throw new NotImplementedException();
+            PreorderBejaras(gyoker, muvelet);
         }
         static FaElem<T> ReszfabaBeszur(FaElem<T> p,T ertek)
         {
@@ -54,6 +55,7 @@ namespace OE.ALGA.Adatszerkezetek
         {
             gyoker = ReszfabaBeszur(gyoker,ertek);
         }
+
         static FaElem<T> ReszfabolTorol(FaElem<T> p,T ertek)
         {
             if (p!=null)
@@ -78,8 +80,13 @@ namespace OE.ALGA.Adatszerkezetek
                         }
                     }
                 }
+                
             }
-            return p;
+            else
+            {
+                throw new NincsElemKivetel();
+            }
+                return p;
         }
 
 
@@ -109,6 +116,16 @@ namespace OE.ALGA.Adatszerkezetek
         public bool Eleme(T ertek)
         {
             return ReszFaEleme(gyoker,ertek);
+        }
+
+        public void PreorderBejaras(FaElem<T> p, Action<T> muvelet)
+        {
+            if (p!=null)
+            {
+                muvelet(p.tart);
+                PreorderBejaras(p.bal, muvelet);
+                PreorderBejaras(p.jobb, muvelet);
+            }
         }
     }
 }
