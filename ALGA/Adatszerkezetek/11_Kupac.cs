@@ -1,107 +1,201 @@
 ﻿using System;
-using System.Text.RegularExpressions;
 
 namespace OE.ALGA.Adatszerkezetek
 {
+    // 11. heti labor feladat - Tesztek: 11_KupacTesztek.cs
+
     public class Kupac<T>
     {
-        protected T[] E;
-        protected int n;
-        protected Func<T, T, bool> nagyobbPrioritas;
+        protected T[] E { get; set; }
 
-        public Kupac(T[] e, int n, Func<T, T, bool> nagyobbPrioritas)
+        public int n { get; protected set; }
+
+        public Func<T, T, bool> nagyobbPrioritas { get; set; }
+
+        public Kupac(T[] e, int db, Func<T, T, bool> nagyobbPrioritas)
         {
             E = e;
-            this.n = n;
+            n = db;
             this.nagyobbPrioritas = nagyobbPrioritas;
+
+            KupacotEpit();
         }
 
-        public int Bal(int i)
+        public static int Bal(int i)
         {
-            return  i* 2;
+            return 2 * i + 1;
         }
 
-        public int Jobb(int i)
+        public static int Jobb(int i)
         {
-            return (i * 2)+1;
-        }
-        public int Szulo(int i)
-        {
-            return i / 2;
+            return 2 * i + 2;
         }
 
-        public void Kupacol(int i)
+        public static int Szulo(int i)
         {
+            return (i - 1) / 2;
+        }
+
+        protected void Kupacol(int i)
+        {
+            int max = i;
+
             int b = Bal(i);
             int j = Jobb(i);
-            int max;
-            T seged;
 
-            if (b <= n && nagyobbPrioritas(E[b],E[i]))
+            if (b < n && nagyobbPrioritas(E[b], E[max]))
             {
                 max = b;
             }
-            else
+
+            if (j < n && nagyobbPrioritas(E[j], E[max]))
             {
                 max = j;
             }
-            if (j <= n && nagyobbPrioritas(E[j],E[max]))
+
+            if (max != i)
             {
-                max = j;
-            }
-            if (max != i) 
-            {
-                seged = E[i];
+                T temp = E[i];
                 E[i] = E[max];
-                E[max] = seged;
+                E[max] = temp;
 
                 Kupacol(max);
             }
         }
-        public void KupacotEpit()
+
+        protected void KupacotEpit()
         {
-            for (int i = n/2; i >= 0; i--)
+            for (int i = n / 2 - 1; i >= 0; i--)
             {
                 Kupacol(i);
             }
         }
     }
 
-    public class KupacRendezes<T> : Kupac<T>, IComparable<T>
+
+    public class KupacRendezes<T> : Kupac<T> where T : IComparable<T>
     {
-        public KupacRendezes(T[] e, int n, Func<T, T, bool> nagyobbPrioritas) : base(e, n, nagyobbPrioritas)
+        public KupacRendezes(T[] e)
+            : base(e, e.Length, (x, y) => x.CompareTo(y) > 0)
         {
         }
 
-        public int CompareTo(T? other)
+        public void Rendezes()
         {
-            throw new NotImplementedException();
-        }
+            KupacotEpit();
 
-        public void Rendez()
-        {
-            for (int i = n; i >= 1; i--)
+            for (int i = n - 1; i >= 1; i--)
             {
-                T seged;
+                T temp = E[0];
+                E[0] = E[i];
+                E[i] = temp;
 
-                seged = E[i];
-                E[i] = E[1];
-                E[1] = seged;
+                n--;
 
-                Kupacol(1);
+                Kupacol(0);
             }
         }
-
-
-
-
-
     }
 
 
+    public class KupacPrioritasosSor<T> : Kupac<T>, PrioritasosSor<T>
+    {
+        public bool Ures
+        {
+            get
+            {
+                return n == 0;
+            }
+        }
 
+        public KupacPrioritasosSor(
+            int meret,
+            Func<T, T, bool> nagyobbPrioritas)
+            : base(new T[meret], 0, nagyobbPrioritas)
+        {
+        }
 
+        private void KulcsotFelvisz(int i)
+        {
+            while (i > 0)
+            {
+                int sz = Szulo(i);
 
+                if (nagyobbPrioritas(E[i], E[sz]))
+                {
+                    T temp = E[i];
+                    E[i] = E[sz];
+                    E[sz] = temp;
 
+                    i = sz;
+                }
+                else
+                {
+                    break;
+                }
+            }
+        }
 
+        public void Sorba(T ertek)
+        {
+            if (n >= E.Length)
+            {
+                throw new NincsHelyKivetel();
+            }
+
+            E[n] = ertek;
+            n++;
+
+            KulcsotFelvisz(n - 1);
+        }
+
+        public T Sorbol()
+        {
+            if (Ures)
+            {
+                throw new NincsElemKivetel();
+            }
+
+            T max = E[0];
+
+            E[0] = E[n - 1];
+
+            n--;
+
+            if (n > 0)
+            {
+                Kupacol(0);
+            }
+
+            return max;
+        }
+
+        public T Elso()
+        {
+            if (Ures)
+            {
+                throw new NincsElemKivetel();
+            }
+
+            return E[0];
+        }
+
+        public void Frissit(T elem)
+        {
+            int i = 0;
+
+            while (i < n && !E[i].Equals(elem))
+            {
+                i++;
+            }
+
+            if (i >= n)
+            {
+                throw new NincsElemKivetel();
+            }
+
+            KulcsotFelvisz(i);
+            Kupacol(i);
+        }
+    }
 }
