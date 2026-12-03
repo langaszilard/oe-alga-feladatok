@@ -1,214 +1,126 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Security.Cryptography.X509Certificates;
 
 namespace OE.ALGA.Adatszerkezetek
 {
     public class TombVerem<T> : Verem<T>
     {
-        public T[] E;
-        int n;
-
-        public TombVerem(int size)
-        {
-            E = new T[size];
-            n = 0;
-        }
+        private T[] E;
+        private int n;
 
         public bool Ures => n == 0;
 
-        public T Felso()
+        public TombVerem(int meret)
         {
-            return E[n - 1];
+            E = new T[meret];
+            n = 0;
         }
 
         public void Verembe(T ertek)
         {
             if (n == E.Length)
-            {
                 throw new NincsHelyKivetel();
-            }
-            else
-            {
-                E[n] = ertek;
-                n++;
-            }
 
-
+            E[n++] = ertek;
         }
-
 
         public T Verembol()
         {
             if (Ures)
-            {
                 throw new NincsElemKivetel();
-            }
-            else
-            {
-                n--;
-                return E[n];
 
-            }
+            return E[--n];
+        }
 
+        public T Felso()
+        {
+            if (Ures)
+                throw new NincsElemKivetel();
+
+            return E[n - 1];
         }
     }
 
-
     public class TombSor<T> : Sor<T>
     {
-        public T[] E;
-        int n;
-        int elso = 0;
-        int utolso = 0;
-
-        public TombSor(int size)
-        {
-            E = new T[size];
-            n = 0;
-        }
+        private T[] E;
+        private int e;
+        private int u;
+        private int n;
 
         public bool Ures => n == 0;
 
-        public T Elso()
+        public TombSor(int meret)
         {
-            return E[elso];
+            E = new T[meret];
+            e = 0;
+            u = 0;
+            n = 0;
         }
 
         public void Sorba(T ertek)
         {
             if (n == E.Length)
-            {
                 throw new NincsHelyKivetel();
-            }
-            else
-            {
-                E[utolso] = ertek;
-                utolso = (utolso + 1) % E.Length;
-                n++;
-            }
+
+            E[u] = ertek;
+            u = (u + 1) % E.Length;
+            n++;
         }
 
         public T Sorbol()
         {
             if (Ures)
-            {
                 throw new NincsElemKivetel();
-            }
-            else
-            {
-                T help = E[elso];
-                elso = (elso + 1) % E.Length;
-                n--;
-                return help;
-            }
+
+            T ertek = E[e];
+            e = (e + 1) % E.Length;
+            n--;
+
+            return ertek;
         }
 
-        public class TombLista<T> : Lista<T>
+        public T Elso()
         {
-            private T[] E;
-            private int n;
+            if (Ures)
+                throw new NincsElemKivetel();
 
-            public TombLista(int size)
-            {
-                E = new T[size];
-                n = 0;
-            }
-
-
-            public int Elemszam => throw new NotImplementedException();
-
-            public void Bejar(Action<T> muvelet)
-            {
-                ;
-            }
-
-            public void Beszur(int index, T ertek)
-            {
-                ;
-            }
-
-            public void Hozzafuz(T ertek)
-            {
-                throw new NotImplementedException();
-            }
-
-            public T Kiolvas(int index)
-            {
-                throw new NotImplementedException();
-            }
-
-            public void Modosit(int index, T ertek)
-            {
-                throw new NotImplementedException();
-            }
-
-            public void Torol(T ertek)
-            {
-                throw new NotImplementedException();
-            }
+            return E[e];
         }
-
-
-
-
-
-
     }
-    public class TombLista<T> : Lista<T>
+
+    public class TombLista<T> : Lista<T>, IEnumerable<T>
     {
-        public T[] E;
-        int n;
-
-        public TombLista(int meret)
-        {
-            this.n = 0;
-            this.E = new T[meret];
-        }
-
-        public TombLista() : this(1)
-        {
-
-        }
+        private T[] E;
+        private int n;
 
         public int Elemszam => n;
 
-        public void Bejar(Action<T> muvelet)
+        public TombLista() : this(4)
         {
-            for (int i = 0; i < n; i++)
-            {
-                muvelet.Invoke(E[i]);
-            }
         }
 
-        public void Beszur(int index, T ertek)
+        public TombLista(int meret)
         {
-            if (index < n + 1)
-            {
-                if (n == E.Length) { MeretNovel(); }
-                n++;
+            E = new T[meret];
+            n = 0;
+        }
 
-                for (int i = n - 1; i >= index + 1; i--)
-                {
-                    E[i] = E[i - 1];
-                }
-                E[index] = ertek;
-            }
-            else
-            {
+        public T Kiolvas(int index)
+        {
+            if (index < 0 || index >= n)
                 throw new HibasIndexKivetel();
-            }
+
+            return E[index];
         }
 
-        private void MeretNovel()
+        public void Modosit(int index, T ertek)
         {
-            T[] temp = new T[E.Length * 2];
-            for (int i = 0; i < E.Length; i++)
-            {
-                temp[i] = E[i];
-            }
-            E = temp;
+            if (index < 0 || index >= n)
+                throw new HibasIndexKivetel();
+
+            E[index] = ertek;
         }
 
         public void Hozzafuz(T ertek)
@@ -216,47 +128,105 @@ namespace OE.ALGA.Adatszerkezetek
             Beszur(n, ertek);
         }
 
-        public T Kiolvas(int index)
+        public void Beszur(int index, T ertek)
         {
-            if (index < n)
-            {
-                return E[index];
-            }
-            else
-            {
+            if (index < 0 || index > n)
                 throw new HibasIndexKivetel();
 
-            }
-        }
-
-        public void Modosit(int index, T ertek)
-        {
-            if (index < n)
+            if (n == E.Length)
             {
-                E[index] = ertek;
-            }
-            else
-            {
-                throw new HibasIndexKivetel();
+                int ujMeret = E.Length == 0 ? 1 : E.Length * 2;
+                T[] ujE = new T[ujMeret];
 
+                for (int i = 0; i < n; i++)
+                    ujE[i] = E[i];
+
+                E = ujE;
             }
+
+            for (int i = n; i > index; i--)
+                E[i] = E[i - 1];
+
+            E[index] = ertek;
+            n++;
         }
 
         public void Torol(T ertek)
         {
-            int db = 0;
-            for (int i = 0; i < n; i++)
+            int i = 0;
+
+            while (i < n)
             {
-                if (E[i].Equals(ertek))
+                if (EqualityComparer<T>.Default.Equals(E[i], ertek))
                 {
-                    db++;
+                    for (int j = i; j < n - 1; j++)
+                        E[j] = E[j + 1];
+
+                    n--;
+                    E[n] = default!;
                 }
                 else
                 {
-                    E[i - db] = E[i];
+                    i++;
                 }
             }
-            n = n - db;
+        }
+
+        public void Bejar(Action<T> muvelet)
+        {
+            for (int i = 0; i < n; i++)
+                muvelet(E[i]);
+        }
+
+        public TombListaBejaro<T> GetEnumerator()
+        {
+            return new TombListaBejaro<T>(E, n);
+        }
+
+        IEnumerator<T> IEnumerable<T>.GetEnumerator()
+        {
+            return GetEnumerator();
+        }
+
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
+        }
+    }
+
+    public class TombListaBejaro<T> : IEnumerator<T>
+    {
+        private T[] E;
+        private int n;
+        private int aktualisIndex;
+
+        public T Current => E[aktualisIndex];
+
+        object IEnumerator.Current => Current!;
+
+        public TombListaBejaro(T[] E, int n)
+        {
+            this.E = E;
+            this.n = n;
+            aktualisIndex = -1;
+        }
+
+        public bool MoveNext()
+        {
+            if (aktualisIndex + 1 >= n)
+                return false;
+
+            aktualisIndex++;
+            return true;
+        }
+
+        public void Reset()
+        {
+            aktualisIndex = -1;
+        }
+
+        public void Dispose()
+        {
         }
     }
 }

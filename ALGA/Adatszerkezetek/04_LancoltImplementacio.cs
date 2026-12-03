@@ -1,11 +1,10 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Formats.Tar;
 
 namespace OE.ALGA.Adatszerkezetek
 {
-    public class LancElem<T>
+    internal class LancElem<T>
     {
         public T tart;
         public LancElem<T> kov;
@@ -14,164 +13,127 @@ namespace OE.ALGA.Adatszerkezetek
         {
             this.tart = tart;
             this.kov = kov;
+
         }
     }
+
+
     public class LancoltVerem<T> : Verem<T>
     {
-        public LancElem<T> fej;
+        private LancElem<T> fej;
 
-        public LancoltVerem()
-        {
-            fej = null;
-        }
         public bool Ures => fej == null;
-
-
-        public T Felso()
-        {
-            if (!Ures)
-            {
-                return fej.tart;
-            }
-            else throw new NincsElemKivetel();
-        }
 
         public void Verembe(T ertek)
         {
-            LancElem<T> uj = new LancElem<T>(ertek, fej);
-            fej = uj;
+            fej = new LancElem<T>(ertek, fej);
         }
+
 
         public T Verembol()
         {
             if (Ures)
-            {
                 throw new NincsElemKivetel();
-            }
-            else
-            {
-                LancElem<T> temp = fej;
-                fej = fej.kov;
-                return temp.tart;
-            }
+
+            T ertek = fej.tart;
+            fej = fej.kov;
+
+            return ertek;
+        }
+
+
+        public T Felso()
+        {
+            if (Ures)
+                throw new NincsElemKivetel();
+
+            return fej.tart;
+
         }
     }
+
+
     public class LancoltSor<T> : Sor<T>
     {
-        public LancElem<T> vege;
-        public LancElem<T> fej;
-
-        public LancoltSor()
-        {
-            vege = null;
-            fej = null;
-        }
+        private LancElem<T> fej;
+        private LancElem<T> vege;
 
         public bool Ures => fej == null;
-
-        public T Elso()
-        {
-            if (!Ures)
-            {
-                return fej.tart;
-            }
-            else throw new NincsElemKivetel();
-        }
 
         public void Sorba(T ertek)
         {
             LancElem<T> uj = new LancElem<T>(ertek, null);
-            if (vege != null)
+
+            if (Ures)
             {
-                vege.kov = uj;
+                fej = uj;
+                vege = uj;
             }
             else
             {
-                fej = uj;
+                vege.kov = uj;
+                vege = uj;
             }
-            vege = uj;
         }
+
+
 
         public T Sorbol()
         {
             if (Ures)
-            {
                 throw new NincsElemKivetel();
-            }
-            else
-            {
-                LancElem<T> temp = fej;
-                fej = fej.kov;
 
-                if (fej == null)
-                {
-                    vege = null;
-                }
+            T ertek = fej.tart;
+            fej = fej.kov;
 
+            if (fej == null)
 
-                return temp.tart;
-            }
+                vege = null;
 
+            return ertek;
         }
 
+
+        public T Elso()
+        {
+            if (Ures)
+                throw new NincsElemKivetel();
+
+            return fej.tart;
+        }
     }
 
-    public class LancoltLista<T> : Lista<T>
+
+    public class LancoltLista<T> : Lista<T>, IEnumerable<T>
     {
-        LancElem<T> fej;
-        int n;
-        public LancoltLista()
-        {
-            n=0;
-            fej = null;
-        }
-        public void Letrehoz()
-        {
-            fej = null;
-        }
+        private LancElem<T> fej;
 
-        public int Elemszam => n;
+        public int Elemszam { get; private set; }
 
-        public void Bejar(Action<T> muvelet)
+        private LancElem<T> Keres(int index)
         {
-            LancElem<T> p;
-            p = fej;
-            while (p != null)
-            {
-                muvelet.Invoke(p.tart);
+            if (index < 0 || index >= Elemszam)
+                throw new HibasIndexKivetel();
+
+            LancElem<T> p = fej;
+
+            for (int i = 0; i < index; i++)
                 p = p.kov;
-            }
+
+            return p;
         }
 
-        public void Beszur(int index, T ertek)
+
+        public T Kiolvas(int index)
         {
-            n++;
-            LancElem<T> p;
-            if (fej == null || index == 0)
-            {
-                LancElem<T> uj = new LancElem<T>(ertek, fej);
-                fej = uj;
-            }
-            else
-            {
-                p = fej;
-                int i = 1;
-                while (p.kov != null && i < index)
-                {
-                    p = p.kov;
-                    i++;
-                }
-                if (i == index)
-                {
-                    LancElem<T> uj = new LancElem<T>(ertek, p.kov);
-                    p.kov = uj;
-                }
-                else
-                {
-                    throw new HibasIndexKivetel();
-                }
-            }
+            return Keres(index).tart;
         }
+
+        public void Modosit(int index, T ertek)
+        {
+            Keres(index).tart = ertek;
+        }
+
 
         public void Hozzafuz(T ertek)
         {
@@ -180,93 +142,101 @@ namespace OE.ALGA.Adatszerkezetek
             if (fej == null)
             {
                 fej = uj;
-                n++;
             }
             else
             {
-                LancElem<T> p;
-                p = fej;
+                LancElem<T> p = fej;
+
                 while (p.kov != null)
-                {
                     p = p.kov;
-                }
+
                 p.kov = uj;
-                n++;
             }
+
+
+            Elemszam++;
         }
 
-        public T Kiolvas(int index)
+
+
+
+        public void Beszur(int index, T ertek)
         {
-            LancElem<T> p;
-            p = fej;
-            int i = 0;
-            while (p != null && i < index)
+            if (index < 0 || index > Elemszam)
+                throw new HibasIndexKivetel();
+
+            if (index == 0)
             {
-                p = p.kov;
-                i++;
-            }
-            if (p != null)
-            {
-                return p.tart;
+                fej = new LancElem<T>(ertek, fej);
             }
             else
             {
-                throw new HibasIndexKivetel();
-            }
-        }
-
-        public void Modosit(int index, T ertek)
-        {
-            LancElem<T> p;
-            p = fej;
-            int i = 0;
-            while (p != null && i < index)
-            {
-                p = p.kov;
-                i++;
-            }
-            if (p != null)
-            {
-                p.tart = ertek;
-            }
-            else
-            {
-                throw new HibasIndexKivetel();
+                LancElem<T> elozo = Keres(index - 1);
+                elozo.kov = new LancElem<T>(ertek, elozo.kov);
             }
 
+            Elemszam++;
         }
+
 
         public void Torol(T ertek)
         {
-            LancElem<T> p;
-            p = fej;
-            LancElem<T> e;
-            LancElem<T> q;
-            e = null;
-            
-            do
-            {                
-                while (p != null && !p.tart.Equals(ertek))
+            EqualityComparer<T> cmp = EqualityComparer<T>.Default;
+
+            while (fej != null && cmp.Equals(fej.tart, ertek))
+            {
+                fej = fej.kov;
+                Elemszam--;
+            }
+
+            LancElem<T> p = fej;
+
+            while (p != null && p.kov != null)
+            {
+                if (cmp.Equals(p.kov.tart, ertek))
                 {
-                    e = p;
+                    p.kov = p.kov.kov;
+                    Elemszam--;
+                }
+                else
+                {
                     p = p.kov;
                 }
-                if (p != null)
-                {
-                    n--;
-                    q = p.kov;
-                    if (e == null)
-                    {
-                        fej = q;
-                    }
-                    else
-                    {
-                        e.kov = q;
-                    }
-                    p = q;
-                }
+            }
+        }
 
-            } while (p!=null);
+
+
+        public void Bejar(Action<T> muvelet)
+        {
+            LancElem<T> p = fej;
+
+            while (p != null)
+            {
+                muvelet(p.tart);
+                p = p.kov;
+            }
+        }
+
+
+
+        public IEnumerator<T> GetEnumerator()
+        {
+            LancElem<T> p = fej;
+
+            while (p != null)
+            {
+                yield return p.tart;
+                p = p.kov;
+            }
+        }
+
+
+
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
+
         }
     }
 }
